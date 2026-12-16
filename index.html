@@ -16,7 +16,7 @@
 header{display:flex;align-items:center;justify-content:space-between;padding:18px 2px 14px}h1{font-size:20px;letter-spacing:1px;margin:0}h1 span{color:var(--lime)}.tag{font-size:11px;color:var(--lime);border:1px solid #59683b;border-radius:20px;padding:5px 9px}
 .hero{background:linear-gradient(135deg,#242d1b,#171c13);border:1px solid #3b472c;border-radius:20px;padding:20px;margin-bottom:12px}.eyebrow{font-size:11px;color:#b7c798;letter-spacing:1px}.big{font-size:36px;font-weight:750;color:var(--lime);margin:7px 0 2px}.sub{color:var(--muted);font-size:12px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}.stat{background:#ffffff0b;border-radius:12px;padding:10px 8px;min-width:0}.stat small{display:block;color:var(--muted);font-size:10px;margin-bottom:5px}.stat strong{font-size:15px;overflow-wrap:anywhere}
 nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:14px 0 18px}.navbtn,button{border:0;border-radius:12px;padding:12px;background:var(--panel2);color:#f4f5ef;font-weight:650;font-size:14px}.navbtn.active,button.primary{background:var(--lime);color:#14170e}.section-title{font-size:16px;margin:16px 0 10px}.muted{color:var(--muted);font-size:12px}.services{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.service{border:1px solid var(--line);border-radius:15px;background:var(--panel);padding:15px;text-align:left;min-height:84px}.service b{display:block;font-size:14px;margin-bottom:9px}.service strong{color:var(--lime);font-size:18px}.service:active,button:active{transform:scale(.98)}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px;margin:9px 0}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.row .grow{min-width:0;flex:1}.amount{color:var(--lime);font-weight:750}.entry-title{font-weight:650}.entry-meta{font-size:11px;color:var(--muted);margin-top:4px}.actions{display:flex;gap:6px}.smallbtn{padding:8px 10px;font-size:12px}.danger{color:var(--red);background:#402222}.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:12px;color:var(--muted)}input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:#11140f;color:#fff;font-size:16px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.full{grid-column:1/-1}.empty{text-align:center;padding:25px;color:var(--muted);background:var(--panel);border-radius:14px}.hidden{display:none!important}.bottom-note{text-align:center;color:#737b6b;font-size:10px;margin:20px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px;margin:9px 0}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.row .grow{min-width:0;flex:1}.amount{color:var(--lime);font-weight:750}.entry-title{font-weight:650}.entry-meta{font-size:11px;color:var(--muted);margin-top:4px}.actions{display:flex;gap:6px}.smallbtn{padding:8px 10px;font-size:12px}.danger{color:var(--red);background:#402222}.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:12px;color:var(--muted)}input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:#11140f;color:#fff;font-size:16px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.full{grid-column:1/-1}.empty{text-align:center;padding:25px;color:var(--muted);background:var(--panel);border-radius:14px}.hidden{display:none!important}.bottom-note{text-align:center;color:#737b6b;font-size:10px;margin:20px 0}.dayoff-toggle{display:flex;align-items:center;gap:10px;padding:12px 13px;margin:10px 0 6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;font-size:13px;color:#f4f5ef}.dayoff-toggle input{width:20px;height:20px;margin:0;accent-color:var(--lime);flex:0 0 auto}.dayoff-hint{font-size:11px;color:var(--muted);margin:0 2px 14px}
 </style>
 </head>
 <body>
@@ -47,6 +47,10 @@ nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:14px 0 18px}
   <div class="stat"><small>КЛИЕНТЫ</small><strong id="weekClients">0</strong></div>
   <div class="stat"><small>САЛОНУ</small><strong id="weekSalon">0 ₽</strong></div>
  </div>
+ <div class="stats">
+  <div class="stat"><small>РАБОЧИЕ ДНИ</small><strong id="weekWorkDays">0</strong></div>
+  <div class="stat"><small>ВЫХОДНЫЕ</small><strong id="weekDaysOff">0</strong></div>
+ </div>
 </section>
 <section class="card">
  <div class="eyebrow">ЗА ВСЁ ВРЕМЯ</div>
@@ -65,6 +69,8 @@ nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:14px 0 18px}
 </nav>
 <main id="home">
  <div class="row"><div><div class="section-title">Добавить услугу</div><div class="muted">Нажми после обслуживания клиента</div></div><input id="entryDate" type="date" style="max-width:150px"></div>
+ <label class="dayoff-toggle"><input id="dayOffToggle" type="checkbox"><span>Отметить выбранную дату как выходной</span></label>
+ <div class="dayoff-hint" id="dayOffHint">Выходные будут учитываться в недельной статистике.</div>
  <div class="services" id="serviceButtons"></div>
  <div class="section-title">Дополнительная услуга</div>
  <div class="card">
@@ -115,9 +121,9 @@ const DEFAULT_SERVICES=[
  {name:"Насадка + борода",price:999}
 ];
 const KEY="barber-income-v1";
-const today=()=>new Date().toISOString().slice(0,10);
+const today=()=>dateKey(new Date());
 let state=loadState();
-function loadState(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.entries))return {...x,services:x.services||DEFAULT_SERVICES,commission:Number.isFinite(x.commission)?x.commission:45};}catch(e){}return {entries:[],services:DEFAULT_SERVICES,commission:45};}
+function loadState(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.entries))return {...x,services:x.services||DEFAULT_SERVICES,commission:Number.isFinite(x.commission)?x.commission:45,daysOff:Array.isArray(x.daysOff)?[...new Set(x.daysOff.filter(d=>typeof d==="string"))]:[]};}catch(e){}return {entries:[],services:DEFAULT_SERVICES,commission:45,daysOff:[]};}
 function save(){localStorage.setItem(KEY,JSON.stringify(state));render();}
 function money(n){return Math.round(n||0).toLocaleString("ru-RU")+" ₽";}
 function monthOf(d){return (d||"").slice(0,7);}
@@ -130,11 +136,11 @@ function monthEntries(){return state.entries.filter(e=>monthOf(e.date)===selecte
 function dateKey(date){const y=date.getFullYear(),m=String(date.getMonth()+1).padStart(2,"0"),d=String(date.getDate()).padStart(2,"0");return y+"-"+m+"-"+d;}
 function weekBounds(dateString){
  const parts=(dateString||today()).split("-").map(Number);
- const monday=new Date(parts[0],parts[1]-1,parts[2],12);
- monday.setDate(monday.getDate()-((monday.getDay()+6)%7));
- const sunday=new Date(monday);sunday.setDate(sunday.getDate()+6);
- const nextMonday=new Date(monday);nextMonday.setDate(nextMonday.getDate()+7);
- return {start:dateKey(monday),end:dateKey(sunday),next:dateKey(nextMonday)};
+ const tuesday=new Date(parts[0],parts[1]-1,parts[2],12);
+ tuesday.setDate(tuesday.getDate()-((tuesday.getDay()+5)%7));
+ const monday=new Date(tuesday);monday.setDate(monday.getDate()+6);
+ const nextTuesday=new Date(tuesday);nextTuesday.setDate(nextTuesday.getDate()+7);
+ return {start:dateKey(tuesday),end:dateKey(monday),next:dateKey(nextTuesday)};
 }
 function shortDate(dateString){return new Date(dateString+"T12:00:00").toLocaleDateString("ru-RU",{day:"2-digit",month:"short"});}
 function renderSummary(){
@@ -143,18 +149,22 @@ function renderSummary(){
  document.getElementById("monthLabel").textContent=new Date(selectedMonth+"-02").toLocaleDateString("ru-RU",{month:"long",year:"numeric"});
  document.getElementById("revenue").textContent=money(rev);document.getElementById("clients").textContent=es.length;
  document.getElementById("share").textContent=state.commission+"%";document.getElementById("salonIncome").textContent=money(rev-mine);
- document.getElementById("workDays").textContent=new Set(es.map(e=>e.date)).size;
+ document.getElementById("workDays").textContent=new Set(es.map(e=>e.date).filter(date=>!state.daysOff.includes(date))).size;
  document.getElementById("average").textContent=money(es.length?rev/es.length:0);
 
  const range=weekBounds(selectedWeekDate);
  const weekly=state.entries.filter(e=>e.date>=range.start&&e.date<range.next);
+ const weekDaysOff=state.daysOff.filter(date=>date>=range.start&&date<range.next).length;
+ const weekWorkDays=new Set(weekly.map(e=>e.date).filter(date=>!state.daysOff.includes(date))).size;
  const weekRevenue=weekly.reduce((s,e)=>s+e.price,0);
  const weekMine=weekly.reduce((s,e)=>s+e.price*e.percent/100,0);
  document.getElementById("weeklyIncome").textContent=money(weekMine);
- document.getElementById("weekRange").textContent="Период: "+shortDate(range.start)+" — "+shortDate(range.next)+" (пн–пн)";
+ document.getElementById("weekRange").textContent="Период: "+shortDate(range.start)+" — "+shortDate(range.end)+" (вт–пн)";
  document.getElementById("weekRevenue").textContent=money(weekRevenue);
  document.getElementById("weekClients").textContent=weekly.length;
  document.getElementById("weekSalon").textContent=money(weekRevenue-weekMine);
+ document.getElementById("weekWorkDays").textContent=weekWorkDays;
+ document.getElementById("weekDaysOff").textContent=weekDaysOff;
 
  const totalRevenue=state.entries.reduce((s,e)=>s+e.price,0);
  const totalMine=state.entries.reduce((s,e)=>s+e.price*e.percent/100,0);
@@ -169,27 +179,30 @@ function renderServices(){
  const p=document.getElementById("priceSettings");p.innerHTML="";
  state.services.forEach((s,i)=>{const wrap=document.createElement("div");wrap.className="card";wrap.innerHTML=`<div class="field"><label>${escapeHtml(s.name)}</label><input type="number" min="0" inputmode="decimal" value="${s.price}"></div>`;wrap.querySelector("input").onchange=e=>{state.services[i].price=Math.max(0,Number(e.target.value)||0);save();};p.appendChild(wrap);});
 }
-function addEntry(name,price){state.entries.unshift({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),name,price:Number(price),percent:state.commission,date:document.getElementById("entryDate").value||today(),createdAt:new Date().toISOString()});save();}
+function addEntry(name,price){const date=document.getElementById("entryDate").value||today();if(state.daysOff.includes(date)){if(!confirm("Эта дата отмечена как выходной. Вы действительно работали? Добавить услугу и снять отметку выходного?"))return;state.daysOff=state.daysOff.filter(d=>d!==date);}state.entries.unshift({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),name,price:Number(price),percent:state.commission,date,createdAt:new Date().toISOString()});save();}
 function renderHistory(){
  const root=document.getElementById("entriesList"),es=state.entries.filter(e=>monthOf(e.date)===selectedMonth);root.innerHTML="";
  if(!es.length){root.innerHTML='<div class="empty">За этот месяц записей пока нет.</div>';return;}
  es.forEach(e=>{const el=document.createElement("div");el.className="card";el.innerHTML=`<div class="row"><div class="grow"><div class="entry-title">${escapeHtml(e.name)}</div><div class="entry-meta">${e.date} · ${money(e.price)} · доля ${e.percent}%</div></div><div style="text-align:right"><div class="amount">${money(e.price*e.percent/100)}</div><div class="actions" style="margin-top:7px"><button class="smallbtn" data-edit>Изменить</button><button class="smallbtn danger" data-delete>Удалить</button></div></div></div>`;
  el.querySelector("[data-edit]").onclick=()=>openEdit(e.id);el.querySelector("[data-delete]").onclick=()=>{if(confirm("Удалить эту запись?")){state.entries=state.entries.filter(x=>x.id!==e.id);save();}};root.appendChild(el);});
 }
-function render(){renderSummary();renderServices();renderHistory();document.getElementById("commission").value=state.commission;}
+function renderDayOffControl(){const date=document.getElementById("entryDate").value||today(),isOff=state.daysOff.includes(date),toggle=document.getElementById("dayOffToggle");toggle.checked=isOff;document.getElementById("dayOffHint").textContent=isOff?"Эта дата отмечена как выходной. Нажмите, чтобы отменить отметку.":"Выходные будут учитываться в недельной статистике.";} 
+function render(){renderSummary();renderServices();renderHistory();document.getElementById("commission").value=state.commission;renderDayOffControl();}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 document.querySelectorAll(".navbtn").forEach(b=>b.onclick=()=>{document.querySelectorAll(".navbtn").forEach(x=>x.classList.toggle("active",x===b));["home","history","settings"].forEach(id=>document.getElementById(id).classList.toggle("hidden",id!==b.dataset.tab));});
+document.getElementById("entryDate").onchange=()=>renderDayOffControl();
+document.getElementById("dayOffToggle").onchange=e=>{const date=document.getElementById("entryDate").value||today();if(e.target.checked){if(!state.daysOff.includes(date))state.daysOff.push(date);}else{state.daysOff=state.daysOff.filter(d=>d!==date);}state.daysOff=[...new Set(state.daysOff)].sort();save();};
 document.getElementById("filterMonth").onchange=e=>{selectedMonth=e.target.value||today().slice(0,7);render();};
 document.getElementById("weekPicker").onchange=e=>{selectedWeekDate=e.target.value||today();renderSummary();};
 document.getElementById("commission").onchange=e=>{state.commission=Math.min(100,Math.max(0,Number(e.target.value)||0));save();};
 document.getElementById("addCustom").onclick=()=>{const n=document.getElementById("customName").value.trim(),p=Number(document.getElementById("customPrice").value);if(!n||!Number.isFinite(p)||p<0){alert("Введите название и корректную цену.");return;}state.services.push({name:n,price:p});document.getElementById("customName").value="";document.getElementById("customPrice").value="";save();};
 function openEdit(id){const e=state.entries.find(x=>x.id===id);if(!e)return;document.getElementById("editId").value=id;document.getElementById("editName").value=e.name;document.getElementById("editPrice").value=e.price;document.getElementById("editPercent").value=e.percent;document.getElementById("editDate").value=e.date;document.getElementById("editDialog").showModal();}
-document.getElementById("saveEdit").onclick=e=>{e.preventDefault();const id=document.getElementById("editId").value,x=state.entries.find(z=>z.id===id);if(!x)return;x.name=document.getElementById("editName").value.trim();x.price=Math.max(0,Number(document.getElementById("editPrice").value)||0);x.percent=Math.min(100,Math.max(0,Number(document.getElementById("editPercent").value)||0));x.date=document.getElementById("editDate").value;document.getElementById("editDialog").close();save();};
+document.getElementById("saveEdit").onclick=e=>{e.preventDefault();const id=document.getElementById("editId").value,x=state.entries.find(z=>z.id===id);if(!x)return;const newDate=document.getElementById("editDate").value;if(newDate!==x.date&&state.daysOff.includes(newDate)){if(!confirm("Эта дата отмечена как выходной. Снять отметку и перенести запись?"))return;state.daysOff=state.daysOff.filter(d=>d!==newDate);}x.name=document.getElementById("editName").value.trim();x.price=Math.max(0,Number(document.getElementById("editPrice").value)||0);x.percent=Math.min(100,Math.max(0,Number(document.getElementById("editPercent").value)||0));x.date=newDate;document.getElementById("editDialog").close();save();};
 function download(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);}
 document.getElementById("exportJson").onclick=()=>download("barber-backup-"+today()+".json",JSON.stringify(state,null,2),"application/json");
 document.getElementById("exportCsv").onclick=()=>{const rows=[["Дата","Услуга","Цена","Моя доля %","Мой доход"],...state.entries.map(e=>[e.date,e.name,e.price,e.percent,(e.price*e.percent/100).toFixed(2)])];const csv="\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(";")).join("\n");download("barber-income-"+selectedMonth+".csv",csv,"text/csv;charset=utf-8");};
-document.getElementById("importJson").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!Array.isArray(x.entries)||!Array.isArray(x.services))throw Error();if(confirm("Заменить текущие данные резервной копией?")){state={entries:x.entries,services:x.services,commission:Number(x.commission)||45};save();alert("Резервная копия восстановлена.");}}catch(err){alert("Файл не распознан. Выберите резервную копию JSON из этого приложения.");}e.target.value="";};
-document.getElementById("clearData").onclick=()=>{if(confirm("Удалить все записи? Это действие нельзя отменить. Сначала сохраните резервную копию.")){state.entries=[];save();}};
+document.getElementById("importJson").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!Array.isArray(x.entries)||!Array.isArray(x.services))throw Error();if(confirm("Заменить текущие данные резервной копией?")){state={entries:x.entries,services:x.services,commission:Number(x.commission)||45,daysOff:Array.isArray(x.daysOff)?[...new Set(x.daysOff.filter(d=>typeof d==="string"))]:[]};save();alert("Резервная копия восстановлена.");}}catch(err){alert("Файл не распознан. Выберите резервную копию JSON из этого приложения.");}e.target.value="";};
+document.getElementById("clearData").onclick=()=>{if(confirm("Удалить все записи и отметки выходных? Это действие нельзя отменить. Сначала сохраните резервную копию.")){state.entries=[];state.daysOff=[];save();}};
 render();
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
 </script>
