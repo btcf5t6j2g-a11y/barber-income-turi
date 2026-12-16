@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10120d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Barber Income">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Barber Income</title>
+<style>
+:root{color-scheme:dark;--bg:#0e100d;--panel:#191d17;--panel2:#22281d;--line:#343c2c;--muted:#a3aa98;--lime:#d8ff62;--red:#ff7777}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5f6f1;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 16px calc(88px + env(safe-area-inset-bottom));max-width:680px;margin-inline:auto}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 2px 14px}h1{font-size:20px;letter-spacing:1px;margin:0}h1 span{color:var(--lime)}.tag{font-size:11px;color:var(--lime);border:1px solid #59683b;border-radius:20px;padding:5px 9px}
+.hero{background:linear-gradient(135deg,#242d1b,#171c13);border:1px solid #3b472c;border-radius:20px;padding:20px;margin-bottom:12px}.eyebrow{font-size:11px;color:#b7c798;letter-spacing:1px}.big{font-size:36px;font-weight:750;color:var(--lime);margin:7px 0 2px}.sub{color:var(--muted);font-size:12px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}.stat{background:#ffffff0b;border-radius:12px;padding:10px 8px;min-width:0}.stat small{display:block;color:var(--muted);font-size:10px;margin-bottom:5px}.stat strong{font-size:15px;overflow-wrap:anywhere}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:14px 0 18px}.navbtn,button{border:0;border-radius:12px;padding:12px;background:var(--panel2);color:#f4f5ef;font-weight:650;font-size:14px}.navbtn.active,button.primary{background:var(--lime);color:#14170e}.section-title{font-size:16px;margin:16px 0 10px}.muted{color:var(--muted);font-size:12px}.services{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.service{border:1px solid var(--line);border-radius:15px;background:var(--panel);padding:15px;text-align:left;min-height:84px}.service b{display:block;font-size:14px;margin-bottom:9px}.service strong{color:var(--lime);font-size:18px}.service:active,button:active{transform:scale(.98)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px;margin:9px 0}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.row .grow{min-width:0;flex:1}.amount{color:var(--lime);font-weight:750}.entry-title{font-weight:650}.entry-meta{font-size:11px;color:var(--muted);margin-top:4px}.actions{display:flex;gap:6px}.smallbtn{padding:8px 10px;font-size:12px}.danger{color:var(--red);background:#402222}.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:12px;color:var(--muted)}input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:#11140f;color:#fff;font-size:16px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.full{grid-column:1/-1}.empty{text-align:center;padding:25px;color:var(--muted);background:var(--panel);border-radius:14px}.hidden{display:none!important}.bottom-note{text-align:center;color:#737b6b;font-size:10px;margin:20px 0}
+</style>
+</head>
+<body>
+<header><h1>BARBER <span>•</span> INCOME</h1><span class="tag">МОЙ УЧЁТ</span></header>
+<section class="hero">
+ <div class="eyebrow">МОЙ ДОХОД · ВЫБРАННЫЙ МЕСЯЦ</div>
+ <div class="big" id="myIncome">0 ₽</div>
+ <div class="sub" id="monthLabel"></div>
+ <div class="stats">
+  <div class="stat"><small>ВЫРУЧКА</small><strong id="revenue">0 ₽</strong></div>
+  <div class="stat"><small>КЛИЕНТЫ</small><strong id="clients">0</strong></div>
+  <div class="stat"><small>МОЯ ДОЛЯ</small><strong id="share">45%</strong></div>
+ </div>
+ <div class="stats">
+  <div class="stat"><small>ДОЛЯ САЛОНА</small><strong id="salonIncome">0 ₽</strong></div>
+  <div class="stat"><small>РАБОЧИЕ ДНИ</small><strong id="workDays">0</strong></div>
+  <div class="stat"><small>СРЕДНИЙ ЧЕК</small><strong id="average">0 ₽</strong></div>
+ </div>
+</section>
+<nav>
+ <button class="navbtn active" data-tab="home">Главная</button>
+ <button class="navbtn" data-tab="history">История</button>
+ <button class="navbtn" data-tab="settings">Настройки</button>
+</nav>
+<main id="home">
+ <div class="row"><div><div class="section-title">Добавить услугу</div><div class="muted">Нажми после обслуживания клиента</div></div><input id="entryDate" type="date" style="max-width:150px"></div>
+ <div class="services" id="serviceButtons"></div>
+ <div class="section-title">Дополнительная услуга</div>
+ <div class="card">
+  <div class="formgrid">
+   <div class="field"><label>Название</label><input id="customName" placeholder="Например, укладка"></div>
+   <div class="field"><label>Цена, ₽</label><input id="customPrice" type="number" min="0" inputmode="decimal" placeholder="300"></div>
+   <div class="full"><button class="primary" id="addCustom" style="width:100%">Добавить услугу</button></div>
+  </div>
+ </div>
+ <div class="section-title">Быстрая сводка</div><div class="muted">Показатели обновляются автоматически после каждой записи.</div>
+</main>
+<main id="history" class="hidden">
+ <div class="row"><div class="section-title">История операций</div><input id="filterMonth" type="month" style="max-width:160px"></div>
+ <div id="entriesList"></div>
+ <div class="row" style="margin-top:12px"><button id="exportCsv">Экспорт CSV</button><button id="exportJson">Резервная копия JSON</button></div>
+</main>
+<main id="settings" class="hidden">
+ <div class="section-title">Настройки зарплаты</div>
+ <div class="card">
+  <div class="field"><label>Моя доля, %</label><input id="commission" type="number" min="0" max="100" step="1"></div>
+  <div class="muted">Новая ставка применяется только к новым записям. Старые записи сохраняют прежний процент.</div>
+ </div>
+ <div class="section-title">Цены услуг</div><div id="priceSettings"></div>
+ <div class="section-title">Данные</div>
+ <div class="card">
+  <div class="field"><label>Восстановить резервную копию JSON</label><input type="file" id="importJson" accept="application/json"></div>
+  <button id="clearData" class="danger" style="width:100%">Удалить все записи</button>
+ </div>
+</main>
+<div class="bottom-note">Данные сохраняются на этом устройстве. Для защиты данных регулярно создавай резервную копию.</div>
+<dialog id="editDialog" style="background:#191d17;color:white;border:1px solid #48513d;border-radius:16px;width:calc(100% - 32px);max-width:440px">
+ <form method="dialog" id="editForm">
+  <h3>Изменить запись</h3>
+  <input type="hidden" id="editId">
+  <div class="field"><label>Услуга</label><input id="editName" required></div>
+  <div class="formgrid">
+   <div class="field"><label>Цена, ₽</label><input id="editPrice" type="number" min="0" required></div>
+   <div class="field"><label>Моя доля, %</label><input id="editPercent" type="number" min="0" max="100" required></div>
+   <div class="field full"><label>Дата</label><input id="editDate" type="date" required></div>
+  </div>
+  <div class="row"><button value="cancel">Отмена</button><button class="primary" id="saveEdit" value="default">Сохранить</button></div>
+ </form>
+</dialog>
+<script>
+const DEFAULT_SERVICES=[
+ {name:"Стрижка",price:549},{name:"Борода",price:550},
+ {name:"Стрижка + борода",price:1099},{name:"Одна насадка",price:449},
+ {name:"Насадка + борода",price:999}
+];
+const KEY="barber-income-v1";
+const today=()=>new Date().toISOString().slice(0,10);
+let state=loadState();
+function loadState(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.entries))return {...x,services:x.services||DEFAULT_SERVICES,commission:Number.isFinite(x.commission)?x.commission:45};}catch(e){}return {entries:[],services:DEFAULT_SERVICES,commission:45};}
+function save(){localStorage.setItem(KEY,JSON.stringify(state));render();}
+function money(n){return Math.round(n||0).toLocaleString("ru-RU")+" ₽";}
+function monthOf(d){return (d||"").slice(0,7);}
+let selectedMonth=today().slice(0,7);
+document.getElementById("entryDate").value=today();
+document.getElementById("filterMonth").value=selectedMonth;
+function monthEntries(){return state.entries.filter(e=>monthOf(e.date)===selectedMonth);}
+function renderSummary(){
+ const es=monthEntries(),rev=es.reduce((s,e)=>s+e.price,0),mine=es.reduce((s,e)=>s+e.price*e.percent/100,0);
+ document.getElementById("myIncome").textContent=money(mine);
+ document.getElementById("monthLabel").textContent=new Date(selectedMonth+"-02").toLocaleDateString("ru-RU",{month:"long",year:"numeric"});
+ document.getElementById("revenue").textContent=money(rev);document.getElementById("clients").textContent=es.length;
+ document.getElementById("share").textContent=state.commission+"%";document.getElementById("salonIncome").textContent=money(rev-mine);
+ document.getElementById("workDays").textContent=new Set(es.map(e=>e.date)).size;
+ document.getElementById("average").textContent=money(es.length?rev/es.length:0);
+}
+function renderServices(){
+ const root=document.getElementById("serviceButtons");root.innerHTML="";
+ state.services.forEach((s,i)=>{const b=document.createElement("button");b.className="service";b.innerHTML=`<b>${escapeHtml(s.name)}</b><strong>${money(s.price)}</strong>`;b.onclick=()=>addEntry(s.name,s.price);root.appendChild(b);});
+ const p=document.getElementById("priceSettings");p.innerHTML="";
+ state.services.forEach((s,i)=>{const wrap=document.createElement("div");wrap.className="card";wrap.innerHTML=`<div class="field"><label>${escapeHtml(s.name)}</label><input type="number" min="0" inputmode="decimal" value="${s.price}"></div>`;wrap.querySelector("input").onchange=e=>{state.services[i].price=Math.max(0,Number(e.target.value)||0);save();};p.appendChild(wrap);});
+}
+function addEntry(name,price){state.entries.unshift({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),name,price:Number(price),percent:state.commission,date:document.getElementById("entryDate").value||today(),createdAt:new Date().toISOString()});save();}
+function renderHistory(){
+ const root=document.getElementById("entriesList"),es=state.entries.filter(e=>monthOf(e.date)===selectedMonth);root.innerHTML="";
+ if(!es.length){root.innerHTML='<div class="empty">За этот месяц записей пока нет.</div>';return;}
+ es.forEach(e=>{const el=document.createElement("div");el.className="card";el.innerHTML=`<div class="row"><div class="grow"><div class="entry-title">${escapeHtml(e.name)}</div><div class="entry-meta">${e.date} · ${money(e.price)} · доля ${e.percent}%</div></div><div style="text-align:right"><div class="amount">${money(e.price*e.percent/100)}</div><div class="actions" style="margin-top:7px"><button class="smallbtn" data-edit>Изменить</button><button class="smallbtn danger" data-delete>Удалить</button></div></div></div>`;
+ el.querySelector("[data-edit]").onclick=()=>openEdit(e.id);el.querySelector("[data-delete]").onclick=()=>{if(confirm("Удалить эту запись?")){state.entries=state.entries.filter(x=>x.id!==e.id);save();}};root.appendChild(el);});
+}
+function render(){renderSummary();renderServices();renderHistory();document.getElementById("commission").value=state.commission;}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+document.querySelectorAll(".navbtn").forEach(b=>b.onclick=()=>{document.querySelectorAll(".navbtn").forEach(x=>x.classList.toggle("active",x===b));["home","history","settings"].forEach(id=>document.getElementById(id).classList.toggle("hidden",id!==b.dataset.tab));});
+document.getElementById("filterMonth").onchange=e=>{selectedMonth=e.target.value||today().slice(0,7);render();};
+document.getElementById("commission").onchange=e=>{state.commission=Math.min(100,Math.max(0,Number(e.target.value)||0));save();};
+document.getElementById("addCustom").onclick=()=>{const n=document.getElementById("customName").value.trim(),p=Number(document.getElementById("customPrice").value);if(!n||!Number.isFinite(p)||p<0){alert("Введите название и корректную цену.");return;}state.services.push({name:n,price:p});document.getElementById("customName").value="";document.getElementById("customPrice").value="";save();};
+function openEdit(id){const e=state.entries.find(x=>x.id===id);if(!e)return;document.getElementById("editId").value=id;document.getElementById("editName").value=e.name;document.getElementById("editPrice").value=e.price;document.getElementById("editPercent").value=e.percent;document.getElementById("editDate").value=e.date;document.getElementById("editDialog").showModal();}
+document.getElementById("saveEdit").onclick=e=>{e.preventDefault();const id=document.getElementById("editId").value,x=state.entries.find(z=>z.id===id);if(!x)return;x.name=document.getElementById("editName").value.trim();x.price=Math.max(0,Number(document.getElementById("editPrice").value)||0);x.percent=Math.min(100,Math.max(0,Number(document.getElementById("editPercent").value)||0));x.date=document.getElementById("editDate").value;document.getElementById("editDialog").close();save();};
+function download(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);}
+document.getElementById("exportJson").onclick=()=>download("barber-backup-"+today()+".json",JSON.stringify(state,null,2),"application/json");
+document.getElementById("exportCsv").onclick=()=>{const rows=[["Дата","Услуга","Цена","Моя доля %","Мой доход"],...state.entries.map(e=>[e.date,e.name,e.price,e.percent,(e.price*e.percent/100).toFixed(2)])];const csv="\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(";")).join("\n");download("barber-income-"+selectedMonth+".csv",csv,"text/csv;charset=utf-8");};
+document.getElementById("importJson").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!Array.isArray(x.entries)||!Array.isArray(x.services))throw Error();if(confirm("Заменить текущие данные резервной копией?")){state={entries:x.entries,services:x.services,commission:Number(x.commission)||45};save();alert("Резервная копия восстановлена.");}}catch(err){alert("Файл не распознан. Выберите резервную копию JSON из этого приложения.");}e.target.value="";};
+document.getElementById("clearData").onclick=()=>{if(confirm("Удалить все записи? Это действие нельзя отменить. Сначала сохраните резервную копию.")){state.entries=[];save();}};
+render();
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+</script>
+</body></html>
