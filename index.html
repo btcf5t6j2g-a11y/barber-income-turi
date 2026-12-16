@@ -36,6 +36,28 @@ nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:14px 0 18px}
   <div class="stat"><small>СРЕДНИЙ ЧЕК</small><strong id="average">0 ₽</strong></div>
  </div>
 </section>
+<section class="card">
+ <div class="row">
+  <div><div class="section-title" style="margin-top:0">Доход за неделю</div><div class="muted" id="weekRange">Понедельник — воскресенье</div></div>
+  <input id="weekPicker" type="date" aria-label="Выбрать неделю" style="max-width:155px">
+ </div>
+ <div class="big" id="weeklyIncome">0 ₽</div>
+ <div class="stats">
+  <div class="stat"><small>ВЫРУЧКА ЗА НЕДЕЛЮ</small><strong id="weekRevenue">0 ₽</strong></div>
+  <div class="stat"><small>КЛИЕНТЫ</small><strong id="weekClients">0</strong></div>
+  <div class="stat"><small>САЛОНУ</small><strong id="weekSalon">0 ₽</strong></div>
+ </div>
+</section>
+<section class="card">
+ <div class="eyebrow">ЗА ВСЁ ВРЕМЯ</div>
+ <div class="section-title" style="margin-top:6px">Всего мой заработок</div>
+ <div class="big" id="totalIncome">0 ₽</div>
+ <div class="stats">
+  <div class="stat"><small>ОБЩАЯ ВЫРУЧКА</small><strong id="totalRevenue">0 ₽</strong></div>
+  <div class="stat"><small>ВСЕ КЛИЕНТЫ</small><strong id="totalClients">0</strong></div>
+  <div class="stat"><small>МОЯ ДОЛЯ</small><strong id="totalShare">0 ₽</strong></div>
+ </div>
+</section>
 <nav>
  <button class="navbtn active" data-tab="home">Главная</button>
  <button class="navbtn" data-tab="history">История</button>
@@ -100,9 +122,21 @@ function save(){localStorage.setItem(KEY,JSON.stringify(state));render();}
 function money(n){return Math.round(n||0).toLocaleString("ru-RU")+" ₽";}
 function monthOf(d){return (d||"").slice(0,7);}
 let selectedMonth=today().slice(0,7);
+let selectedWeekDate=today();
 document.getElementById("entryDate").value=today();
 document.getElementById("filterMonth").value=selectedMonth;
+document.getElementById("weekPicker").value=selectedWeekDate;
 function monthEntries(){return state.entries.filter(e=>monthOf(e.date)===selectedMonth);}
+function dateKey(date){const y=date.getFullYear(),m=String(date.getMonth()+1).padStart(2,"0"),d=String(date.getDate()).padStart(2,"0");return y+"-"+m+"-"+d;}
+function weekBounds(dateString){
+ const parts=(dateString||today()).split("-").map(Number);
+ const monday=new Date(parts[0],parts[1]-1,parts[2],12);
+ monday.setDate(monday.getDate()-((monday.getDay()+6)%7));
+ const sunday=new Date(monday);sunday.setDate(sunday.getDate()+6);
+ const nextMonday=new Date(monday);nextMonday.setDate(nextMonday.getDate()+7);
+ return {start:dateKey(monday),end:dateKey(sunday),next:dateKey(nextMonday)};
+}
+function shortDate(dateString){return new Date(dateString+"T12:00:00").toLocaleDateString("ru-RU",{day:"2-digit",month:"short"});}
 function renderSummary(){
  const es=monthEntries(),rev=es.reduce((s,e)=>s+e.price,0),mine=es.reduce((s,e)=>s+e.price*e.percent/100,0);
  document.getElementById("myIncome").textContent=money(mine);
@@ -111,6 +145,23 @@ function renderSummary(){
  document.getElementById("share").textContent=state.commission+"%";document.getElementById("salonIncome").textContent=money(rev-mine);
  document.getElementById("workDays").textContent=new Set(es.map(e=>e.date)).size;
  document.getElementById("average").textContent=money(es.length?rev/es.length:0);
+
+ const range=weekBounds(selectedWeekDate);
+ const weekly=state.entries.filter(e=>e.date>=range.start&&e.date<range.next);
+ const weekRevenue=weekly.reduce((s,e)=>s+e.price,0);
+ const weekMine=weekly.reduce((s,e)=>s+e.price*e.percent/100,0);
+ document.getElementById("weeklyIncome").textContent=money(weekMine);
+ document.getElementById("weekRange").textContent="С "+shortDate(range.start)+" по "+shortDate(range.end)+" (пн–вс)";
+ document.getElementById("weekRevenue").textContent=money(weekRevenue);
+ document.getElementById("weekClients").textContent=weekly.length;
+ document.getElementById("weekSalon").textContent=money(weekRevenue-weekMine);
+
+ const totalRevenue=state.entries.reduce((s,e)=>s+e.price,0);
+ const totalMine=state.entries.reduce((s,e)=>s+e.price*e.percent/100,0);
+ document.getElementById("totalIncome").textContent=money(totalMine);
+ document.getElementById("totalRevenue").textContent=money(totalRevenue);
+ document.getElementById("totalClients").textContent=state.entries.length;
+ document.getElementById("totalShare").textContent=money(totalMine);
 }
 function renderServices(){
  const root=document.getElementById("serviceButtons");root.innerHTML="";
@@ -129,6 +180,7 @@ function render(){renderSummary();renderServices();renderHistory();document.getE
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 document.querySelectorAll(".navbtn").forEach(b=>b.onclick=()=>{document.querySelectorAll(".navbtn").forEach(x=>x.classList.toggle("active",x===b));["home","history","settings"].forEach(id=>document.getElementById(id).classList.toggle("hidden",id!==b.dataset.tab));});
 document.getElementById("filterMonth").onchange=e=>{selectedMonth=e.target.value||today().slice(0,7);render();};
+document.getElementById("weekPicker").onchange=e=>{selectedWeekDate=e.target.value||today();renderSummary();};
 document.getElementById("commission").onchange=e=>{state.commission=Math.min(100,Math.max(0,Number(e.target.value)||0));save();};
 document.getElementById("addCustom").onclick=()=>{const n=document.getElementById("customName").value.trim(),p=Number(document.getElementById("customPrice").value);if(!n||!Number.isFinite(p)||p<0){alert("Введите название и корректную цену.");return;}state.services.push({name:n,price:p});document.getElementById("customName").value="";document.getElementById("customPrice").value="";save();};
 function openEdit(id){const e=state.entries.find(x=>x.id===id);if(!e)return;document.getElementById("editId").value=id;document.getElementById("editName").value=e.name;document.getElementById("editPrice").value=e.price;document.getElementById("editPercent").value=e.percent;document.getElementById("editDate").value=e.date;document.getElementById("editDialog").showModal();}
