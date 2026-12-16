@@ -1,0 +1,9 @@
+{
+  "name": "Barber Income — учёт зарплаты",
+  "short_name": "Barber Income",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0e100d",
+  "theme_color": "#10120d",
+  "description": "Учёт услуг, выручки и зарплаты барбера"
+}
