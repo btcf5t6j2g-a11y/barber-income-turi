@@ -151,7 +151,7 @@ function renderSummary(){
  const weekRevenue=weekly.reduce((s,e)=>s+e.price,0);
  const weekMine=weekly.reduce((s,e)=>s+e.price*e.percent/100,0);
  document.getElementById("weeklyIncome").textContent=money(weekMine);
- document.getElementById("weekRange").textContent="С "+shortDate(range.start)+" по "+shortDate(range.end)+" (пн–вс)";
+ document.getElementById("weekRange").textContent="Период: "+shortDate(range.start)+" — "+shortDate(range.next)+" (пн–пн)";
  document.getElementById("weekRevenue").textContent=money(weekRevenue);
  document.getElementById("weekClients").textContent=weekly.length;
  document.getElementById("weekSalon").textContent=money(weekRevenue-weekMine);
