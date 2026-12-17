@@ -88,6 +88,7 @@ dialog{background:#111d17;color:var(--white);border:1px solid #47604b;border-rad
  <div class="section-head"><div><h2>Новая запись</h2><p>Выберите дату и добавьте услугу</p></div><span class="eyebrow">01 / ADD</span></div>
  <section class="panel">
   <div class="day-select"><input id="entryDate" type="date" aria-label="Дата услуги"><label class="dayoff-toggle"><input id="dayOffToggle" type="checkbox"> ВЫХОДНОЙ</label></div>
+  <div class="field"><label>ИМЯ КЛИЕНТА (НЕОБЯЗАТЕЛЬНО)</label><input id="clientName" maxlength="60" placeholder="Например, Алексей"></div>
   <div class="dayoff-note" id="dayOffHint">Отметьте день отдыха — он попадёт в недельный отчёт.</div>
  </section>
  <div class="section-head"><div><h2>Услуги</h2><p>Нажмите после обслуживания клиента</p></div><span class="eyebrow">02 / SERVICE</span></div>
@@ -175,6 +176,7 @@ dialog{background:#111d17;color:var(--white);border:1px solid #47604b;border-rad
  <form method="dialog" id="editForm">
   <h3>Изменить запись</h3>
   <input type="hidden" id="editId">
+  <div class="field"><label>ИМЯ КЛИЕНТА (НЕОБЯЗАТЕЛЬНО)</label><input id="editClientName" maxlength="60"></div>
   <div class="field"><label>УСЛУГА</label><input id="editName" required></div>
   <div class="field"><label>ЦЕНА, ₽</label><input id="editPrice" type="number" min="0" required></div>
   <div class="field"><label>МОЯ ДОЛЯ, %</label><input id="editPercent" type="number" min="0" max="100" required></div>
@@ -239,10 +241,10 @@ document.getElementById("todayLabel").textContent=formatDate(today(),{weekday:"s
 function makeCustomerRow(e){
  const row=document.createElement("div");row.className="customer";
  const info=document.createElement("div");info.className="customer-info";
- const title=document.createElement("div");title.className="customer-name";title.textContent=e.name;
+ const title=document.createElement("div");title.className="customer-name";title.textContent=e.clientName||e.name;
  const meta=document.createElement("div");meta.className="customer-meta";
  let time="";try{time=new Date(e.createdAt).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});}catch(err){}
- meta.textContent=(time?time+" · ":"")+money(e.price)+" · "+e.percent+"%";
+ meta.textContent=(e.clientName?e.name+" · ":"")+(time?time+" · ":"")+money(e.price)+" · "+e.percent+"%";
  info.append(title,meta);
  const val=document.createElement("div");val.className="customer-money";
  const income=document.createElement("strong");income.textContent=money(mine(e));
@@ -293,8 +295,8 @@ function addEntry(name,price){
   if(!confirm("Эта дата отмечена как выходной. Снять отметку и добавить клиента?"))return;
   state.daysOff=state.daysOff.filter(d=>d!==date);
  }
- state.entries.unshift({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),name,price:safeNumber(price),percent:state.commission,date,createdAt:new Date().toISOString()});
- save();
+ state.entries.unshift({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),name,clientName:document.getElementById("clientName").value.trim(),price:safeNumber(price),percent:state.commission,date,createdAt:new Date().toISOString()});
+ document.getElementById("clientName").value="";save();
 }
 function renderDays(){
  const month=document.getElementById("daysMonth").value||today().slice(0,7);
@@ -381,6 +383,7 @@ function openEdit(id){
  const e=state.entries.find(x=>x.id===id);if(!e)return;
  document.getElementById("editId").value=id;
  document.getElementById("editName").value=e.name;
+ document.getElementById("editClientName").value=e.clientName||"";
  document.getElementById("editPrice").value=e.price;
  document.getElementById("editPercent").value=e.percent;
  document.getElementById("editDate").value=e.date;
@@ -396,6 +399,7 @@ document.getElementById("saveEdit").onclick=()=>{
   state.daysOff=state.daysOff.filter(d=>d!==newDate);
  }
  e.name=document.getElementById("editName").value.trim()||e.name;
+ e.clientName=document.getElementById("editClientName").value.trim();
  e.price=Math.max(0,safeNumber(document.getElementById("editPrice").value));
  e.percent=Math.min(100,Math.max(0,safeNumber(document.getElementById("editPercent").value)));
  e.date=newDate;e.createdAt=e.createdAt||new Date().toISOString();
@@ -428,7 +432,7 @@ function download(name,content,type){
 }
 document.getElementById("exportJson").onclick=()=>download("barber-backup-"+today()+".json",JSON.stringify(state,null,2),"application/json");
 document.getElementById("exportCsv").onclick=()=>{
- const rows=[["Дата","Время","Услуга","Цена","Моя доля %","Мой доход"],...state.entries.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(e=>[e.date,e.createdAt?new Date(e.createdAt).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"}):"",e.name,e.price,e.percent,(mine(e)).toFixed(2)])];
+ const rows=[["Дата","Время","Клиент","Услуга","Цена","Моя доля %","Мой доход"],...state.entries.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(e=>[e.date,e.createdAt?new Date(e.createdAt).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"}):"",e.clientName||"",e.name,e.price,e.percent,(mine(e)).toFixed(2)])];
  const csv="\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(";")).join("\n");
  download("barber-income-all-"+today()+".csv",csv,"text/csv;charset=utf-8");
 };
